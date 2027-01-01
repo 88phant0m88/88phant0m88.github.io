@@ -16,7 +16,7 @@ import uuid
 BASE = pathlib.Path(__file__).resolve().parent
 GIFT_URL = "https://88phant0m88.github.io/gift/"
 TEXT = "У меня для тебя кое-что маленькое и очень нежное 🤍"
-BTN_TEXT = "Открыть, милая 🐰"
+BTN_TEXT = "Для любимой 🐰"
 BOT_USERNAME = "@AgentPhantoma_bot"
 OFFSET_FILE = BASE / "offset.txt"
 
