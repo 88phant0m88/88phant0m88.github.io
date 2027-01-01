@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-<title>Подарок 🤍</title>
+<title>Подарок 🐰</title>
 <link rel="icon" href="data:,">
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>
@@ -17,52 +17,166 @@
     user-select: none;
     -webkit-user-select: none;
   }
-  #scene { position: fixed; inset: 0; }
-  #scene canvas { display: block; }
+  body {
+    background: radial-gradient(120% 90% at 50% 42%, #1b0c1c 0%, #08030c 56%, #000 100%);
+  }
+
+  #fx {
+    position: fixed; inset: 0;
+    width: 100%; height: 100%;
+    z-index: 0;
+    pointer-events: none;
+  }
+
+  #glow {
+    position: fixed;
+    left: 50%; top: 47%;
+    width: min(96vw, 500px);
+    aspect-ratio: 1;
+    transform: translate(-50%, -50%);
+    background: radial-gradient(circle, rgba(255,130,180,0.26) 0%, rgba(190,130,255,0.12) 36%, rgba(255,130,180,0) 68%);
+    opacity: 0;
+    transition: opacity 1.4s ease 0.15s;
+    pointer-events: none;
+    z-index: 1;
+  }
+  .opened #glow {
+    opacity: 1;
+    animation: glowPulse 5s ease-in-out 1.8s infinite;
+  }
+  @keyframes glowPulse {
+    0%, 100% { opacity: 0.82; transform: translate(-50%, -50%) scale(1); }
+    50% { opacity: 1; transform: translate(-50%, -50%) scale(1.06); }
+  }
 
   #intro {
     position: fixed; inset: 0;
     display: flex; flex-direction: column;
     align-items: center; justify-content: center;
     gap: 28px;
-    background: radial-gradient(ellipse at 50% 40%, #0a120c 0%, #000 75%);
+    background: radial-gradient(ellipse at 50% 40%, #1c0d1b 0%, #070209 55%, #000 100%);
     z-index: 10;
-    transition: opacity 1.2s ease;
+    transition: opacity 1s ease;
     padding: 24px;
     text-align: center;
   }
   #intro.hidden { opacity: 0; pointer-events: none; }
   #intro .hint {
-    color: rgba(255,255,255,0.85);
+    color: rgba(255,255,255,0.88);
     font-size: 19px;
     font-weight: 500;
     letter-spacing: 0.2px;
   }
   #intro .sub {
-    color: rgba(160,220,175,0.55);
-    font-size: 14px;
-    margin-top: -18px;
+    color: #ffb6d0;
+    font-size: 26px;
+    line-height: 1;
+    margin-top: -16px;
+    filter: drop-shadow(0 0 14px rgba(255,140,180,0.5));
+    animation: subBob 2.4s ease-in-out infinite;
+  }
+  @keyframes subBob {
+    0%, 100% { transform: translateY(0) rotate(-5deg); }
+    50% { transform: translateY(-6px) rotate(5deg); }
   }
   #openBtn {
     background: #fff;
-    color: #000;
+    color: #1a0b16;
     border: none;
     border-radius: 14px;
     padding: 15px 34px;
     font-size: 17px;
     font-weight: 600;
     cursor: pointer;
-    box-shadow: 0 0 34px rgba(160,255,185,0.22);
-    transition: transform 0.15s ease;
+    box-shadow: 0 0 38px rgba(255,143,179,0.34), 0 6px 24px rgba(0,0,0,0.4);
+    transition: transform 0.15s ease, box-shadow 0.2s ease;
   }
-  #openBtn:active { transform: scale(0.95); }
+  #openBtn:active { transform: scale(0.95); box-shadow: 0 0 24px rgba(255,143,179,0.28); }
+
+  #stage {
+    position: fixed; inset: 0;
+    display: flex; align-items: center; justify-content: center;
+    padding-bottom: 5vh;
+    z-index: 2;
+    pointer-events: none;
+  }
+  #bunny-pos {
+    width: min(78vw, 330px, 46vh);
+    opacity: 0;
+    transform: translateY(46px) scale(0.35) rotate(-7deg);
+    pointer-events: auto;
+    cursor: pointer;
+    will-change: transform, opacity;
+  }
+  .opened #bunny-pos {
+    animation: bunnyPop 0.95s cubic-bezier(0.2, 1.45, 0.4, 1) 0.12s forwards;
+  }
+  #bunny-pos.hop {
+    animation: bunnyHop 0.56s cubic-bezier(0.3, 1.35, 0.5, 1);
+  }
+  @keyframes bunnyPop {
+    0%   { opacity: 0; transform: translateY(46px) scale(0.35) rotate(-7deg); }
+    65%  { opacity: 1; }
+    100% { opacity: 1; transform: translateY(0) scale(1) rotate(0deg); }
+  }
+  @keyframes bunnyHop {
+    0%   { transform: translateY(0) scale(1, 1); }
+    28%  { transform: translateY(-26px) scale(1.04, 1.02); }
+    55%  { transform: translateY(0) scale(0.97, 1.03); }
+    75%  { transform: translateY(-6px) scale(1.01, 1); }
+    100% { transform: translateY(0) scale(1, 1); }
+  }
+
+  #bunny {
+    display: block;
+    width: 100%;
+    height: auto;
+    overflow: visible;
+    filter: drop-shadow(0 0 22px rgba(255,150,190,0.24));
+    will-change: transform;
+  }
+  .opened #bunny {
+    animation: bunnyBob 3.4s ease-in-out 1.1s infinite;
+  }
+  @keyframes bunnyBob {
+    0%, 100% { transform: translateY(0) rotate(-1deg); }
+    50% { transform: translateY(-8px) rotate(1deg); }
+  }
+  .heart-glow { filter: drop-shadow(0 0 10px rgba(255,110,165,0.65)); }
+
+  #bubble {
+    position: fixed;
+    left: 50%;
+    top: calc(max(7vh, 22px) + env(safe-area-inset-top, 0px));
+    transform: translate(-50%, -8px) scale(0.92);
+    opacity: 0;
+    background: rgba(44, 20, 40, 0.72);
+    border: 1px solid rgba(255, 160, 195, 0.28);
+    color: #ffe8f1;
+    font-size: 15px;
+    font-weight: 500;
+    letter-spacing: 0.2px;
+    padding: 9px 18px;
+    border-radius: 999px;
+    white-space: nowrap;
+    box-shadow: 0 8px 28px rgba(255,100,160,0.14);
+    z-index: 4;
+    pointer-events: none;
+  }
+  .opened #bubble {
+    animation: bubbleIn 0.8s cubic-bezier(0.2, 0.8, 0.2, 1) 0.75s forwards;
+  }
+  @keyframes bubbleIn {
+    from { opacity: 0; transform: translate(-50%, -8px) scale(0.92); }
+    to   { opacity: 1; transform: translate(-50%, 0) scale(1); }
+  }
 
   #wish {
     position: fixed;
     left: 0; right: 0;
-    bottom: calc(7% + env(safe-area-inset-bottom, 0px));
+    bottom: calc(6% + env(safe-area-inset-bottom, 0px));
     text-align: center;
-    color: rgba(240,255,244,0.92);
+    color: rgba(255,240,247,0.94);
     font-family: Georgia, "Times New Roman", serif;
     font-style: italic;
     font-size: 19px;
@@ -70,32 +184,168 @@
     padding: 0 30px;
     opacity: 0;
     transform: translateY(12px);
-    transition: opacity 2.2s ease, transform 2.2s ease;
+    transition: opacity 1.8s ease, transform 1.8s ease;
     z-index: 5;
     pointer-events: none;
-    text-shadow: 0 0 18px rgba(140,255,170,0.35);
+    text-shadow: 0 0 18px rgba(255,140,185,0.42);
   }
   #wish.visible { opacity: 1; transform: translateY(0); }
-  #wish .heart { font-style: normal; font-size: 15px; opacity: 0.8; }
+  #wish .heart {
+    font-style: normal;
+    font-size: 15px;
+    opacity: 0.85;
+    display: inline-block;
+    animation: heartPulse 2.4s ease-in-out infinite;
+  }
+  @keyframes heartPulse {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.18); }
+  }
 
-  #fallback {
-    position: fixed; inset: 0;
-    display: none;
-    flex-direction: column;
-    align-items: center; justify-content: center;
-    color: #cfe8d4; text-align: center;
-    padding: 32px; gap: 16px;
-    font-size: 17px; line-height: 1.6;
-    z-index: 20;
+  @media (max-height: 520px) {
+    #stage { padding-bottom: 0; }
+    #bunny-pos { width: min(52vw, 240px, 44vh); }
+    #bubble { top: 2vh; font-size: 13px; padding: 6px 14px; }
+    #wish { font-size: 15px; bottom: 3%; line-height: 1.4; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .opened #bunny, #intro .sub, #wish .heart, .opened #glow { animation: none; }
   }
 </style>
 </head>
 <body>
-<div id="scene"></div>
+<canvas id="fx"></canvas>
+<div id="glow"></div>
+
+<div id="stage">
+  <div id="bunny-pos" aria-label="Зайчик с сердечком">
+    <svg id="bunny" viewBox="0 -10 360 432" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <linearGradient id="fur" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#ffffff"/>
+          <stop offset="0.55" stop-color="#fff4f9"/>
+          <stop offset="1" stop-color="#f6d9e8"/>
+        </linearGradient>
+        <linearGradient id="earIn" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#ffd0e1"/>
+          <stop offset="1" stop-color="#ff9dc2"/>
+        </linearGradient>
+        <linearGradient id="heartGrad" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stop-color="#ffb8d0"/>
+          <stop offset="0.55" stop-color="#ff82ab"/>
+          <stop offset="1" stop-color="#ff5c93"/>
+        </linearGradient>
+        <radialGradient id="cheek">
+          <stop offset="0" stop-color="#ff8fb5" stop-opacity="0.72"/>
+          <stop offset="1" stop-color="#ff8fb5" stop-opacity="0"/>
+        </radialGradient>
+        <radialGradient id="groundGlow">
+          <stop offset="0" stop-color="#ff7fae" stop-opacity="0.34"/>
+          <stop offset="0.55" stop-color="#b46cff" stop-opacity="0.12"/>
+          <stop offset="1" stop-color="#000000" stop-opacity="0"/>
+        </radialGradient>
+      </defs>
+
+      <!-- мягкое свечение под зайчиком -->
+      <ellipse cx="180" cy="392" rx="118" ry="22" fill="url(#groundGlow)"/>
+
+      <!-- ушки -->
+      <g>
+        <animateTransform attributeName="transform" attributeType="XML" type="rotate"
+          values="-9 140 160; -15 140 160; -9 140 160" keyTimes="0;0.5;1"
+          dur="3.8s" repeatCount="indefinite" calcMode="spline"
+          keySplines="0.42 0 0.58 1;0.42 0 0.58 1"/>
+        <ellipse cx="140" cy="80" rx="30" ry="82" fill="url(#fur)"/>
+        <ellipse cx="140" cy="86" rx="15" ry="57" fill="url(#earIn)" opacity="0.9"/>
+      </g>
+      <g>
+        <animateTransform attributeName="transform" attributeType="XML" type="rotate"
+          values="10 220 160; 17 220 160; 10 220 160" keyTimes="0;0.5;1"
+          dur="4.4s" repeatCount="indefinite" calcMode="spline"
+          begin="-0.8s" keySplines="0.42 0 0.58 1;0.42 0 0.58 1"/>
+        <ellipse cx="220" cy="80" rx="30" ry="82" fill="url(#fur)"/>
+        <ellipse cx="220" cy="86" rx="15" ry="57" fill="url(#earIn)" opacity="0.9"/>
+        <!-- бантик на ушке -->
+        <path d="M220 100 C 208 90 197 94 199 104 C 201 112 212 112 220 104 Z" fill="#ff8fb5"/>
+        <path d="M220 100 C 232 90 243 94 241 104 C 239 112 228 112 220 104 Z" fill="#ff8fb5"/>
+        <circle cx="220" cy="102" r="5" fill="#ff6f9f"/>
+        <circle cx="218.3" cy="100.3" r="1.6" fill="#ffd6e6" opacity="0.85"/>
+      </g>
+
+      <!-- тельце -->
+      <ellipse cx="180" cy="316" rx="82" ry="68" fill="url(#fur)"/>
+      <ellipse cx="180" cy="326" rx="50" ry="44" fill="#fff7fb" opacity="0.55"/>
+
+      <!-- лапки -->
+      <g>
+        <ellipse cx="128" cy="376" rx="34" ry="18" fill="url(#fur)" transform="rotate(-8 128 376)"/>
+        <path d="M116 384 Q 116 372 120 366 M128 386 Q 128 374 132 368" stroke="#e7c6d7" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+      </g>
+      <g>
+        <ellipse cx="232" cy="376" rx="34" ry="18" fill="url(#fur)" transform="rotate(8 232 376)"/>
+        <path d="M244 384 Q 244 372 240 366 M232 386 Q 232 374 228 368" stroke="#e7c6d7" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+      </g>
+
+      <!-- сердечко в лапках -->
+      <g transform="translate(180 332) scale(0.95)">
+        <g class="heart-glow">
+          <animateTransform attributeName="transform" attributeType="XML" type="scale"
+            values="1; 1.07; 1" keyTimes="0;0.5;1" dur="2.2s" repeatCount="indefinite"
+            calcMode="spline" keySplines="0.4 0 0.6 1;0.4 0 0.6 1"/>
+          <path d="M0 24 C-6 16 -32 4 -32 -12 C-32 -26 -16 -32 -4 -20 C-2 -18 -1 -16 0 -14 C1 -16 2 -18 4 -20 C16 -32 32 -26 32 -12 C32 4 6 16 0 24 Z" fill="url(#heartGrad)"/>
+          <ellipse cx="-14" cy="-11" rx="5.5" ry="10" fill="#ffffff" opacity="0.45" transform="rotate(-28 -14 -11)"/>
+        </g>
+      </g>
+      <!-- лапки поверх сердечка -->
+      <ellipse cx="146" cy="334" rx="20" ry="14" fill="url(#fur)" transform="rotate(-18 146 334)"/>
+      <ellipse cx="214" cy="334" rx="20" ry="14" fill="url(#fur)" transform="rotate(18 214 334)"/>
+
+      <!-- голова -->
+      <ellipse cx="180" cy="204" rx="104" ry="86" fill="url(#fur)"/>
+      <!-- щёчки -->
+      <ellipse cx="112" cy="232" rx="25" ry="16" fill="url(#cheek)"/>
+      <ellipse cx="248" cy="232" rx="25" ry="16" fill="url(#cheek)"/>
+
+      <!-- глазки -->
+      <g transform="translate(140 200)">
+        <g>
+          <animateTransform attributeName="transform" attributeType="XML" type="scale"
+            values="1 1; 1 1; 1 0.08; 1 1; 1 1" keyTimes="0;0.9;0.925;0.95;1"
+            dur="5.6s" repeatCount="indefinite" calcMode="spline"
+            keySplines="0.4 0 0.6 1;0.4 0 0.6 1;0.4 0 0.6 1;0.4 0 0.6 1"/>
+          <ellipse cx="0" cy="0" rx="12" ry="15" fill="#3d2936"/>
+          <circle cx="-3.5" cy="-5.5" r="4.8" fill="#ffffff"/>
+          <circle cx="4" cy="6" r="2.2" fill="#ffffff" opacity="0.75"/>
+        </g>
+      </g>
+      <g transform="translate(220 200)">
+        <g>
+          <animateTransform attributeName="transform" attributeType="XML" type="scale"
+            values="1 1; 1 1; 1 0.08; 1 1; 1 1" keyTimes="0;0.9;0.925;0.95;1"
+            dur="5.6s" repeatCount="indefinite" calcMode="spline"
+            keySplines="0.4 0 0.6 1;0.4 0 0.6 1;0.4 0 0.6 1;0.4 0 0.6 1"/>
+          <ellipse cx="0" cy="0" rx="12" ry="15" fill="#3d2936"/>
+          <circle cx="-3.5" cy="-5.5" r="4.8" fill="#ffffff"/>
+          <circle cx="4" cy="6" r="2.2" fill="#ffffff" opacity="0.75"/>
+        </g>
+      </g>
+
+      <!-- носик -->
+      <path d="M173 219 Q 180 214 187 219 Q 186 226 180 230 Q 174 226 173 219 Z" fill="#ff7fa8"/>
+      <ellipse cx="177" cy="218.5" rx="2.6" ry="1.5" fill="#ffffff" opacity="0.7"/>
+      <!-- улыбка -->
+      <path d="M180 229 L180 236 M180 236 Q 173 245 164 240 M180 236 Q 187 245 196 240"
+        stroke="#c4788d" stroke-width="3.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>
+  </div>
+</div>
+
+<div id="bubble">Привет, милая 🐰</div>
 
 <div id="intro">
   <div class="hint">У меня для тебя кое-что.</div>
-  <div class="sub">✦</div>
+  <div class="sub">🐰</div>
   <button id="openBtn">Открыть подарок</button>
 </div>
 
@@ -104,14 +354,7 @@
   <span class="heart">🤍</span>
 </div>
 
-<div id="fallback">
-  <div>💐</div>
-  <div>Пусть сегодняшний день станет чуть теплее. 🤍</div>
-</div>
-
-<script type="module">
-import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
-
+<script>
 const tg = window.Telegram && window.Telegram.WebApp;
 if (tg) {
   tg.ready();
@@ -128,303 +371,239 @@ const haptic = (kind) => {
   } catch (e) {}
 };
 
-const WISH_LETTERS = [...'СИЯЮЩИЕЛИЛИИ'];
-const ALPHABET = [...'АБВГДЕЖЗИЙКЛМНОПРСТУФХЦЧШЩЫЬЭЮЯ'];
-const ATLAS_LETTERS = [...new Set([...WISH_LETTERS, ...ALPHABET])].slice(0, 36);
-const GRID = 6;
-const CELL = 64;
-
-function makeAtlas() {
-  const c = document.createElement('canvas');
-  c.width = c.height = GRID * CELL;
-  const ctx = c.getContext('2d');
-  ctx.clearRect(0, 0, c.width, c.height);
-  ctx.fillStyle = '#fff';
-  ctx.font = 'bold 44px "Courier New", monospace';
-  ctx.textAlign = 'center';
-  ctx.textBaseline = 'middle';
-  ATLAS_LETTERS.forEach((ch, i) => {
-    const col = i % GRID, row = Math.floor(i / GRID);
-    ctx.fillText(ch, col * CELL + CELL / 2, row * CELL + CELL / 2 + 2);
-  });
-  const tex = new THREE.CanvasTexture(c);
-  tex.flipY = false;
-  tex.minFilter = THREE.LinearMipmapLinearFilter;
-  tex.magFilter = THREE.LinearFilter;
-  return tex;
-}
-
-// ---- bouquet geometry: collect target points ----
-const P = { pos: [], start: [], delay: [], letter: [], color: [], size: [], seed: [], alpha: [] };
-const rnd = (a, b) => a + Math.random() * (b - a);
-const V = (x, y, z) => new THREE.Vector3(x, y, z);
-
-function push(target, opts) {
-  P.pos.push(target.x, target.y, target.z);
-  const ang = Math.random() * Math.PI * 2;
-  const r = rnd(2.6, 5.2);
-  P.start.push(Math.cos(ang) * r, rnd(-3.2, 3.2), Math.sin(ang) * r);
-  P.delay.push(opts.delay);
-  P.letter.push(Math.floor(Math.random() * ATLAS_LETTERS.length));
-  P.color.push(opts.color.r, opts.color.g, opts.color.b);
-  P.size.push(opts.size);
-  P.seed.push(Math.random());
-  P.alpha.push(opts.alpha !== undefined ? opts.alpha : 1);
-}
-
-const colPetal = () => {
-  const t = Math.random();
-  return new THREE.Color().lerpColors(
-    new THREE.Color(0.55, 0.95, 0.62),
-    new THREE.Color(0.95, 1.0, 0.95),
-    t * 0.7
-  );
-};
-const colTip = () => new THREE.Color(1.0, 0.72, 0.84);
-const colStem = () => new THREE.Color(0.32, 0.58, 0.38);
-const colStamen = () => new THREE.Color(1.0, 0.86, 0.58);
-
-// petal: circular-arc bend in local XY, width along Z, origin at petal base
-function addPetal(origin, quat, len, width, bend, count, baseDelay, colorFn, sizeBase) {
-  const R = len / bend;
-  const v = new THREE.Vector3();
-  for (let i = 0; i < count; i++) {
-    const u = Math.pow(Math.random(), 0.85);
-    const w = (Math.random() * 2 - 1);
-    const th = bend * u;
-    const halfw = width * 0.5 * Math.sin(Math.PI * Math.min(u * 1.15, 1));
-    v.set(
-      R * (1 - Math.cos(th)) - w * w * halfw * 0.35,
-      R * Math.sin(th),
-      w * halfw
-    );
-    v.applyQuaternion(quat).add(origin);
-    const isTip = u > 0.78 && Math.random() < 0.3;
-    push(v, {
-      delay: baseDelay + u * 0.12 + Math.random() * 0.05,
-      color: isTip ? colTip() : colorFn(),
-      size: sizeBase * rnd(0.8, 1.25)
-    });
-  }
-}
-
-function addLily(center, tiltEuler, lilyIdx) {
-  const tilt = new THREE.Quaternion().setFromEuler(tiltEuler);
-  const baseDelay = 0.24 + lilyIdx * 0.1;
-  for (let p = 0; p < 6; p++) {
-    const spin = new THREE.Quaternion().setFromAxisAngle(V(0, 1, 0), (p / 6) * Math.PI * 2 + rnd(-0.1, 0.1));
-    const quat = tilt.clone().multiply(spin);
-    addPetal(center, quat, rnd(1.25, 1.45), rnd(0.52, 0.64), rnd(1.75, 2.05), 150, baseDelay + p * 0.035, colPetal, 0.075);
-  }
-  // stamens
-  for (let s = 0; s < 5; s++) {
-    const a = (s / 5) * Math.PI * 2;
-    const dir = V(Math.cos(a) * 0.22, 1, Math.sin(a) * 0.22).normalize().applyQuaternion(tilt);
-    for (let k = 0; k < 12; k++) {
-      const t = k / 11;
-      const v = center.clone().addScaledVector(dir, 0.52 * t);
-      v.x += rnd(-0.015, 0.015); v.z += rnd(-0.015, 0.015);
-      push(v, {
-        delay: baseDelay + 0.18 + t * 0.08,
-        color: colStamen(),
-        size: (k > 8 ? 0.1 : 0.055) * rnd(0.85, 1.15)
-      });
-    }
-  }
-}
-
-function addStem(from, to, ctrl, count, delay0) {
-  const curve = new THREE.QuadraticBezierCurve3(from, ctrl, to);
-  for (let i = 0; i < count; i++) {
-    const t = i / (count - 1);
-    const v = curve.getPoint(t);
-    v.x += rnd(-0.03, 0.03); v.z += rnd(-0.03, 0.03);
-    push(v, {
-      delay: delay0 + (1 - t) * 0.18,
-      color: colStem(),
-      size: 0.052 * rnd(0.8, 1.2)
-    });
-  }
-}
-
-const bind = V(0, -2.25, 0);
-const lilies = [
-  { c: V(0, 1.2, 0),      e: new THREE.Euler(0.06, 0, 0.04) },
-  { c: V(-0.92, 0.72, 0.18), e: new THREE.Euler(0.18, 0.3, 0.62) },
-  { c: V(0.9, 0.82, -0.12),  e: new THREE.Euler(-0.12, -0.2, -0.58) }
-];
-lilies.forEach((L, i) => {
-  addLily(L.c, L.e, i);
-  addStem(L.c.clone().add(V(0, -0.05, 0)), bind, V(L.c.x * 0.25, -0.9, L.c.z * 0.4), 62, 0.0);
-});
-// leaves on the stems
-{
-  const q1 = new THREE.Quaternion().setFromEuler(new THREE.Euler(0.2, 0.4, 2.4));
-  addPetal(V(-0.12, -0.85, 0.05), q1, 1.05, 0.3, 1.15, 90, 0.12, colStem, 0.058);
-  const q2 = new THREE.Quaternion().setFromEuler(new THREE.Euler(-0.15, -0.5, -2.5));
-  addPetal(V(0.14, -1.15, -0.04), q2, 0.95, 0.26, 1.25, 80, 0.15, colStem, 0.058);
-}
-// baby's-breath sparkles
-for (let i = 0; i < 46; i++) {
-  const a = Math.random() * Math.PI * 2;
-  const r = rnd(0.7, 1.7);
-  push(V(Math.cos(a) * r, rnd(0.3, 2.1), Math.sin(a) * r * 0.7), {
-    delay: rnd(0.5, 0.75),
-    color: new THREE.Color(0.95, 1.0, 0.97),
-    size: rnd(0.03, 0.05)
-  });
-}
-// ambient floating letter dust
-for (let i = 0; i < 220; i++) {
-  const v = V(rnd(-3.6, 3.6), rnd(-3.2, 3.4), rnd(-2.4, 1.6));
-  P.pos.push(v.x, v.y, v.z);
-  P.start.push(v.x, v.y, v.z);
-  P.delay.push(0);
-  P.letter.push(Math.floor(Math.random() * ATLAS_LETTERS.length));
-  P.color.push(0.38, 0.55, 0.44);
-  P.size.push(rnd(0.028, 0.05));
-  P.seed.push(Math.random());
-  P.alpha.push(0.22);
-}
-
-// ---- three.js scene ----
-let renderer;
-try {
-  renderer = new THREE.WebGLRenderer({ antialias: false, alpha: false, powerPreference: 'high-performance' });
-} catch (e) {
-  document.getElementById('intro').style.display = 'none';
-  document.getElementById('fallback').style.display = 'flex';
-  throw e;
-}
-renderer.setClearColor(0x000000, 1);
-renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.75));
-document.getElementById('scene').appendChild(renderer.domElement);
-
-const scene = new THREE.Scene();
-const camera = new THREE.PerspectiveCamera(45, 1, 0.1, 100);
-const group = new THREE.Group();
-scene.add(group);
-
-const count = P.pos.length / 3;
-const geo = new THREE.BufferGeometry();
-geo.setAttribute('position', new THREE.Float32BufferAttribute(P.pos, 3));
-geo.setAttribute('aStart', new THREE.Float32BufferAttribute(P.start, 3));
-geo.setAttribute('aDelay', new THREE.Float32BufferAttribute(P.delay, 1));
-geo.setAttribute('aLetter', new THREE.Float32BufferAttribute(P.letter, 1));
-geo.setAttribute('aColor', new THREE.Float32BufferAttribute(P.color, 3));
-geo.setAttribute('aSize', new THREE.Float32BufferAttribute(P.size, 1));
-geo.setAttribute('aSeed', new THREE.Float32BufferAttribute(P.seed, 1));
-geo.setAttribute('aAlpha', new THREE.Float32BufferAttribute(P.alpha, 1));
-
-const uniforms = {
-  uTime: { value: 0 },
-  uProgress: { value: 0 },
-  uPulse: { value: 0 },
-  uPixelScale: { value: 1000 },
-  uAtlas: { value: makeAtlas() }
-};
-
-const material = new THREE.ShaderMaterial({
-  uniforms,
-  transparent: true,
-  depthWrite: false,
-  blending: THREE.AdditiveBlending,
-  vertexShader: `
-    attribute vec3 aStart;
-    attribute float aDelay, aLetter, aSize, aSeed, aAlpha;
-    attribute vec3 aColor;
-    uniform float uTime, uProgress, uPulse, uPixelScale;
-    varying float vLetter, vAlpha;
-    varying vec3 vColor;
-    void main() {
-      float t = clamp((uProgress - aDelay) / max(1.0 - aDelay, 0.001), 0.0, 1.0);
-      t = t * t * (3.0 - 2.0 * t);
-      float spin = (1.0 - t) * 1.6;
-      float cs = cos(spin), sn = sin(spin);
-      vec3 start = vec3(aStart.x * cs - aStart.z * sn, aStart.y, aStart.x * sn + aStart.z * cs);
-      vec3 pos = mix(start, position, t);
-      float sway = 0.022 * t;
-      pos.x += sin(uTime * 1.15 + aSeed * 6.2831 + pos.y * 1.4) * sway;
-      pos.z += cos(uTime * 0.9 + aSeed * 6.2831) * sway;
-      pos.y += sin(uTime * 0.7 + aSeed * 12.56) * sway * 0.6;
-      vec4 mv = modelViewMatrix * vec4(pos, 1.0);
-      float twinkle = 0.78 + 0.22 * sin(uTime * 2.2 + aSeed * 40.0);
-      gl_PointSize = aSize * (1.0 + 0.4 * uPulse) * uPixelScale / max(-mv.z, 0.1);
-      vLetter = aLetter;
-      vColor = aColor * (1.0 + 0.9 * uPulse);
-      vAlpha = aAlpha * (0.3 + 0.7 * t) * twinkle;
-      gl_Position = projectionMatrix * mv;
-    }
-  `,
-  fragmentShader: `
-    uniform sampler2D uAtlas;
-    varying float vLetter, vAlpha;
-    varying vec3 vColor;
-    void main() {
-      float col = mod(vLetter, 6.0);
-      float row = floor(vLetter / 6.0);
-      vec2 uv = (vec2(col, row) + gl_PointCoord) / 6.0;
-      float a = texture2D(uAtlas, uv).a;
-      if (a < 0.03) discard;
-      gl_FragColor = vec4(vColor, a * vAlpha);
-    }
-  `
-});
-group.add(new THREE.Points(geo, material));
+// ---------- волшебная пыль, звёздочки и сердечки на canvas ----------
+const canvas = document.getElementById('fx');
+const ctx = canvas.getContext('2d');
+let W = 0, H = 0, DPR = 1;
 
 function resize() {
-  const w = window.innerWidth, h = window.innerHeight;
-  renderer.setSize(w, h);
-  camera.aspect = w / h;
-  const halfFovTan = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
-  const fitWidthZ = 1.95 / (halfFovTan * camera.aspect);
-  camera.position.set(0, 0.15, Math.min(Math.max(fitWidthZ, 7.4), 13.5));
-  camera.lookAt(0, -0.15, 0);
-  camera.updateProjectionMatrix();
-  uniforms.uPixelScale.value = (h * renderer.getPixelRatio()) / (2 * halfFovTan);
+  DPR = Math.min(window.devicePixelRatio || 1, 2);
+  W = window.innerWidth;
+  H = window.innerHeight;
+  canvas.width = Math.round(W * DPR);
+  canvas.height = Math.round(H * DPR);
+  canvas.style.width = W + 'px';
+  canvas.style.height = H + 'px';
+  ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
 }
 window.addEventListener('resize', resize);
 resize();
 
-// ---- animation flow ----
-const BLOOM_SECONDS = 5.2;
+const PALETTE = ['#ff8fb3', '#ffb3d0', '#ffd6e7', '#e2c4ff', '#fff2f8', '#ffd7b0'];
+const rnd = (a, b) => a + Math.random() * (b - a);
+const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
+
+const stars = [];
+const hearts = [];
+const bursts = [];
 let opened = false;
-let openTime = 0;
-let wishShown = false;
-const clock = new THREE.Clock();
+
+const starCount = Math.min(70, Math.max(38, Math.floor((W * H) / 16000)));
+for (let i = 0; i < starCount; i++) {
+  stars.push({
+    x: Math.random() * W,
+    y: Math.random() * H,
+    r: rnd(0.5, 1.7),
+    phase: rnd(0, Math.PI * 2),
+    speed: rnd(0.4, 1.4),
+    drift: rnd(-4, 4),
+    color: pick(['#ffffff', '#ffd6e7', '#e2c4ff', '#ffc2d8'])
+  });
+}
+
+function makeHeart(initial) {
+  return {
+    x: rnd(0, W),
+    y: initial ? rnd(0, H) : H + rnd(10, 70),
+    size: rnd(7, 17),
+    speed: rnd(14, 34),
+    sway: rnd(10, 34),
+    phase: rnd(0, Math.PI * 2),
+    rot: rnd(-0.5, 0.5),
+    vr: rnd(-0.3, 0.3),
+    color: pick(PALETTE),
+    alpha: rnd(0.18, 0.5)
+  };
+}
+for (let i = 0; i < 16; i++) hearts.push(makeHeart(true));
+
+function drawHeart(x, y, size, rot, color, alpha) {
+  ctx.save();
+  ctx.globalAlpha = alpha;
+  ctx.translate(x, y);
+  ctx.rotate(rot);
+  ctx.scale(size / 32, size / 32);
+  ctx.fillStyle = color;
+  ctx.beginPath();
+  ctx.moveTo(0, 22);
+  ctx.bezierCurveTo(-7, 13, -30, 3, -30, -12);
+  ctx.bezierCurveTo(-30, -26, -14, -30, -3, -18);
+  ctx.bezierCurveTo(-1, -16, 0, -14, 0, -12);
+  ctx.bezierCurveTo(0, -14, 1, -16, 3, -18);
+  ctx.bezierCurveTo(14, -30, 30, -26, 30, -12);
+  ctx.bezierCurveTo(30, 3, 7, 13, 0, 22);
+  ctx.closePath();
+  ctx.fill();
+  ctx.restore();
+}
+
+function drawSparkle(x, y, size, rot, color, alpha) {
+  ctx.save();
+  ctx.globalAlpha = alpha;
+  ctx.translate(x, y);
+  ctx.rotate(rot);
+  ctx.fillStyle = color;
+  const s = size;
+  const w = s * 0.18;
+  ctx.beginPath();
+  ctx.moveTo(0, -s);
+  ctx.quadraticCurveTo(w, -w, s, 0);
+  ctx.quadraticCurveTo(w, w, 0, s);
+  ctx.quadraticCurveTo(-w, w, -s, 0);
+  ctx.quadraticCurveTo(-w, -w, 0, -s);
+  ctx.fill();
+  ctx.restore();
+}
+
+function emitBurst(cx, cy, n, power, spread) {
+  power = power || 1;
+  spread = spread || 1;
+  for (let i = 0; i < n; i++) {
+    const ang = Math.random() * Math.PI * 2;
+    const sp = rnd(40, 190) * power;
+    const roll = Math.random();
+    const type = roll < 0.55 ? 'heart' : (roll < 0.85 ? 'spark' : 'dot');
+    bursts.push({
+      x: cx + rnd(-8, 8) * spread,
+      y: cy + rnd(-8, 8) * spread,
+      vx: Math.cos(ang) * sp,
+      vy: Math.sin(ang) * sp * 0.75 - 30,
+      size: type === 'heart' ? rnd(5, 13) : (type === 'spark' ? rnd(3, 8) : rnd(2, 5)),
+      rot: rnd(-0.5, 0.5),
+      vr: rnd(-2.5, 2.5),
+      life: rnd(0.9, 1.7),
+      age: 0,
+      alpha: rnd(0.7, 1),
+      color: pick(PALETTE),
+      type: type
+    });
+  }
+  if (bursts.length > 220) bursts.splice(0, bursts.length - 220);
+}
+
+let last = performance.now();
+function frame(now) {
+  requestAnimationFrame(frame);
+  const dt = Math.min((now - last) / 1000, 0.05);
+  last = now;
+  const t = now / 1000;
+  ctx.clearRect(0, 0, W, H);
+
+  // мерцающие звёздочки
+  for (let i = 0; i < stars.length; i++) {
+    const s = stars[i];
+    s.x += s.drift * dt;
+    if (s.x < -5) s.x = W + 5;
+    if (s.x > W + 5) s.x = -5;
+    const tw = 0.5 + 0.5 * Math.sin(t * s.speed + s.phase);
+    ctx.globalAlpha = (0.25 + 0.55 * tw) * (opened ? 1 : 0.5);
+    ctx.fillStyle = s.color;
+    ctx.beginPath();
+    ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  ctx.globalAlpha = 1;
+
+  // сердечки, которые медленно поднимаются вверх
+  for (let i = 0; i < hearts.length; i++) {
+    const h = hearts[i];
+    h.y -= h.speed * dt;
+    h.phase += dt * 0.6;
+    h.rot += h.vr * dt;
+    const x = h.x + Math.sin(h.phase) * h.sway;
+    const fadeTop = h.y < 90 ? Math.max(0, h.y / 90) : 1;
+    const fadeBottom = Math.min(1, (H - h.y) / 70 + 0.25);
+    const a = h.alpha * fadeTop * fadeBottom * (opened ? 1 : 0.35);
+    if (a > 0.01) drawHeart(x, h.y, h.size, h.rot, h.color, a);
+    if (h.y < -30) hearts[i] = makeHeart(false);
+  }
+
+  // салют из сердечек и искорок
+  for (let i = bursts.length - 1; i >= 0; i--) {
+    const p = bursts[i];
+    p.age += dt;
+    if (p.age >= p.life) { bursts.splice(i, 1); continue; }
+    const k = p.age / p.life;
+    p.vx *= Math.exp(-1.6 * dt);
+    p.vy = p.vy * Math.exp(-1.4 * dt) - 38 * dt;
+    p.x += p.vx * dt;
+    p.y += p.vy * dt;
+    p.rot += p.vr * dt;
+    const a = Math.pow(1 - k, 0.55) * Math.min(1, k * 10) * p.alpha;
+    if (p.type === 'heart') drawHeart(p.x, p.y, p.size, p.rot, p.color, a);
+    else if (p.type === 'spark') drawSparkle(p.x, p.y, p.size * 1.6, p.rot, p.color, a);
+    else {
+      ctx.globalAlpha = a;
+      ctx.fillStyle = p.color;
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.size * 0.35, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.globalAlpha = 1;
+    }
+  }
+}
+requestAnimationFrame(frame);
+
+// ---------- запуск подарка ----------
+const bunnyPos = document.getElementById('bunny-pos');
+
+function centerOfBunny() {
+  const r = bunnyPos.getBoundingClientRect();
+  return { x: r.left + r.width / 2, y: r.top + r.height * 0.5 };
+}
+
+function hop() {
+  bunnyPos.classList.remove('hop');
+  void bunnyPos.offsetWidth;
+  bunnyPos.classList.add('hop');
+}
+bunnyPos.addEventListener('animationend', (e) => {
+  if (e.animationName === 'bunnyHop') bunnyPos.classList.remove('hop');
+});
 
 document.getElementById('openBtn').addEventListener('click', () => {
   if (opened) return;
   opened = true;
-  openTime = clock.getElapsedTime();
+  document.body.classList.add('opened');
   document.getElementById('intro').classList.add('hidden');
   haptic('medium');
+
+  setTimeout(() => {
+    const c = centerOfBunny();
+    emitBurst(c.x, c.y, 26, 1.05, 1);
+  }, 260);
+  setTimeout(() => {
+    const c = centerOfBunny();
+    emitBurst(c.x, c.y - 10, 18, 0.7, 1.1);
+  }, 620);
+  setTimeout(() => {
+    document.getElementById('wish').classList.add('visible');
+    haptic('success');
+  }, 2100);
 });
 
 window.addEventListener('pointerdown', (e) => {
-  if (!opened || e.target.closest('#intro')) return;
-  uniforms.uPulse.value = 1;
-  haptic('light');
-});
-
-function animate() {
-  requestAnimationFrame(animate);
-  const t = clock.getElapsedTime();
-  uniforms.uTime.value = t;
-  uniforms.uPulse.value *= 0.955;
-  if (opened) {
-    const p = Math.min((t - openTime) / BLOOM_SECONDS, 1);
-    uniforms.uProgress.value = p;
-    if (p > 0.9 && !wishShown) {
-      wishShown = true;
-      document.getElementById('wish').classList.add('visible');
-      haptic('success');
-    }
+  if (!opened) return;
+  if (e.target.closest && e.target.closest('#intro')) return;
+  if (e.target.closest && e.target.closest('#bunny-pos')) {
+    hop();
+    const c = centerOfBunny();
+    emitBurst(c.x, c.y - 8, 22, 0.75, 1.2);
+    haptic('light');
+  } else {
+    emitBurst(e.clientX, e.clientY, 5, 0.55, 0.5);
   }
-  group.rotation.y = t * 0.12;
-  renderer.render(scene, camera);
-}
-animate();
+});
 </script>
 </body>
 </html>
