@@ -15,9 +15,9 @@ import uuid
 
 BASE = pathlib.Path(__file__).resolve().parent
 GIFT_URL = "https://88phant0m88.github.io/gift/"
-TEXT = "У меня для тебя кое-что. 🤍"
-BTN_TEXT = "Открыть подарок 🤍"
-BOT_USERNAME = "@ElyaGift_bot"
+TEXT = "У меня для тебя кое-что маленькое и очень нежное 🤍"
+BTN_TEXT = "Открыть, милая 🐰"
+BOT_USERNAME = "@AgentPhantoma_bot"
 OFFSET_FILE = BASE / "offset.txt"
 
 
@@ -56,9 +56,10 @@ def handle_message(msg):
     chat = msg.get("chat", {})
     text = msg.get("text") or ""
     private = chat.get("type") == "private"
-    if private and text.startswith("/start"):
+    cmd = text.strip().split(maxsplit=1)[0].split("@")[0].lower() if text.strip().startswith("/") else ""
+    if private and cmd in {"/start", "/gift", "/подарок"}:
         call("sendMessage", {"chat_id": chat["id"], "text": TEXT, "reply_markup": gift_markup(True)})
-        print(f"[start] подарок отправлен в личку chat_id={chat['id']}")
+        print(f"[{cmd}] подарок отправлен в личку chat_id={chat['id']}")
     elif BOT_USERNAME.lower() in text.lower():
         call("sendMessage", {
             "chat_id": chat["id"],
@@ -77,6 +78,7 @@ def handle_guest(msg):
         "type": "article",
         "id": uuid.uuid4().hex,
         "title": "Подарок 🤍",
+        "description": "Маленький сюрприз для тебя",
         "input_message_content": {
             "message_text": TEXT,
             "link_preview_options": {"is_disabled": True},
@@ -103,6 +105,14 @@ def main():
     print(f"Бот @{me['username']} запущен. Guest queries: {me.get('supports_guest_queries')}")
     if not me.get("supports_guest_queries"):
         print("ВНИМАНИЕ: Guest Mode выключен. Включи его в BotFather MiniApp: t.me/Botfather?startapp -> настройки бота -> Guest Mode.")
+    try:
+        call("setMyCommands", {"commands": [
+            {"command": "start", "description": "Открыть подарок 🐰"},
+            {"command": "gift", "description": "Подарок 🐰"},
+        ]})
+        print("Меню команд обновлено")
+    except Exception as e:
+        print("Не удалось обновить меню команд:", e)
     offset = load_offset()
     while True:
         try:
